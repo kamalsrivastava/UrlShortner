@@ -70,23 +70,3 @@ curl -s -X POST http://localhost:8000/api/shorten \
 curl -s http://localhost:8000/api/links/wiki/stats \
   -H "Authorization: Bearer $TOKEN" | jq
 ```
-
-## Mapping back to the HLD
-
-| HLD component | Where it lives |
-|---|---|
-| API gateway / rate limiting | [app/rate_limit.py](app/rate_limit.py), middleware in routers |
-| Write Service | [app/services/write.py](app/services/write.py) + [app/routers/shorten.py](app/routers/shorten.py) |
-| Read Service | [app/services/read.py](app/services/read.py) + [app/routers/redirect.py](app/routers/redirect.py) |
-| Analytics Service | [app/services/analytics.py](app/services/analytics.py) — fire-and-forget via FastAPI BackgroundTasks |
-| ID Generation Service | [app/id_generator.py](app/id_generator.py) — atomic Mongo counter, base62, scrambled |
-| Cache | [app/db.py](app/db.py) Redis client; used in services/read.py and write.py |
-| Blocklist | [app/blocklist.py](app/blocklist.py) |
-
-## Things explicitly *not* implemented (need infra, not code)
-
-- Multi-region deployment / geo-routing
-- CDN in front of redirects
-- Real malware feed (Google Safe Browsing) — only a local seeded blocklist
-- Geo-IP enrichment of click events
-- Durable analytics queue (Kafka/SQS) — using in-process BackgroundTasks instead
